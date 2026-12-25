@@ -15,17 +15,19 @@ const int INF = 0x3f3f3f3f;
 const double PI = acos(-1.0);
 
 const int dir[4][2] = {
-    {0,1},
-    {0,-1},
     {1,0},
-    {-1,0}
+    {0,1},
+    {-1,0},
+    {0,-1}
 };
 
-const int mod = 1e9 + 7;
+// const int mod = 1e9 + 7;
+const int mod = 50000389;
 const int N = 55, M = 105;
 string g[N];
 int n, m;
-map<ll, int> dist;
+// map<ll, int> dist;
+int dist[mod+10];
 
 int getValue(const ii &p) {
     return p.first * m + p.second + 1;
@@ -66,9 +68,10 @@ bool isDone(const vector<ii> &v) {
 }
 
 int go() {
-    dist.clear();
+    // dist.clear();
+    memset(dist, -1, sizeof dist);
     m = g[0].size();
-    queue<vector<ii>> q;
+    queue<pair<vector<ii>, int>> q;
 
     vector<ii> v;
     for (int i = 0; i < n; i++) {
@@ -80,11 +83,12 @@ int go() {
         }
     }
 
-    q.push(v);
+    q.emplace(v, 0);
     dist[getHash(v)] = 0;
 
     while(q.size()) {
-        const vector<ii> v = q.front();
+        const vector<ii> v = q.front().first;
+        int last = q.front().second;
         ll h = getHash(v);
         q.pop();
 
@@ -94,7 +98,11 @@ int go() {
         }
 
         for (int k = 0; k < 4; k++) {
+            if (last == (k+2)%4) {
+                continue;
+            }
             vector<ii> vv;
+            bool f = false;
 
             for (const auto &it : v) {
                 int i = it.fi;
@@ -106,14 +114,18 @@ int go() {
                 if (!check(ii, jj)) {
                     vv.emplace_back(i, j);
                 } else {
+                    f = true;
                     vv.emplace_back(ii, jj);
                 }
             }
 
-            ll hh = getHash(vv);
-            if (dist.find(hh) == dist.end()) {
-                dist[hh] = dist[h] + 1;
-                q.push(vv);
+            if (f) {
+                ll hh = getHash(vv);
+                // if (dist.find(hh) == dist.end()) {
+                if (dist[hh] == -1) {
+                    dist[hh] = dist[h] + 1;
+                    q.emplace(vv, k);
+                }
             }
         }
     }
