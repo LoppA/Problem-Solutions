@@ -110,6 +110,7 @@ public:
         for (const auto &it : r) {
             rr.push_back(this->reverse(it));
         }
+        sort(rr.begin(), rr.end());
         return rr;
     }
 };
@@ -170,18 +171,16 @@ void go(int i) {
         }
     }
 
-    r = rr;
+    sort(rr.begin(), rr.end());
 
-    sort(r.begin(), r.end());
-
-    rr.clear();
-    rr.push_back(r[0]);
-    int n = r.size();
+    r.clear();
+    r.push_back(rr[0]);
+    int n = rr.size();
     for (int i = 1; i < n; i++) {
-        if (r[i].first <= rr.back().second) {
-            rr.back().second = r[i].second;
+        if (rr[i].first - 1 <= r.back().second) {
+            r.back().second = rr[i].second;
         } else {
-            rr.push_back(r[i]);
+            r.push_back(rr[i]);
         }
     }
 
@@ -199,9 +198,12 @@ int main (void) {
     r.emplace_back(2026, 2026);
     go(v.size()-1);
 
+    ll ans = 0;
     for (auto it : r) {
-        cout << it.fi << " " << it.se << endl;
+        // cout << it.fi << " " << it.se << endl;
+        ans += it.se - it.fi + 1;
     }
+    cout << ans << endl;
 
 	return 0;
 }
