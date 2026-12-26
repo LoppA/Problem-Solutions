@@ -10,7 +10,7 @@ using namespace std;
 
 typedef long long ll;
 typedef __int128 LL;
-typedef pair<int, int> ii;
+typedef pair<ll, ll> ii;
 const int INF = 0x3f3f3f3f;
 const double PI = acos(-1.0);
 
@@ -78,6 +78,15 @@ public:
         }
     }
 
+    ll resolve(ll acc) const {
+        if (op == 0) {
+            return x+acc;
+        } else {
+            return x-acc;
+        }
+    }
+
+
     ll reverse(ll A) const {
         if (op == 0) {
             return A-x;
@@ -86,45 +95,97 @@ public:
         }
     }
 
-    bool compare(ll A) const {
-        if (cond == -1) return false;
-        else if (cond == 0)  return A < y;
-        else return A > y;
+    ii reverse(const ii& p) const {
+        ii q = make_pair(
+            this->reverse(p.first),
+            this->reverse(p.second));
+        if (q.first > q.second) {
+            swap(q.first, q.second);
+        }
+        return q;
+    }
+
+    vector<ii> reverse(const vector<ii> &r) const {
+        vector<ii> rr;
+        for (const auto &it : r) {
+            rr.push_back(this->reverse(it));
+        }
+        return rr;
     }
 };
 
 vector<Line> v;
-set<ll> s;
 
-const int N = 200;
-set<ll> vis[200];
+vector<ii> r;
 
-void go(int i, ll A) {
+void go(int i) {
     if (i < 0) {
-        s.insert(A);
         return;
     }
-
-    if (vis[i].find(A) != vis[i].end()) {
-        return;
-    }
-    vis[i].insert(A);
 
     const Line &l = v[i];
 
+    cout << i << " " << r.size() << endl;
+
     if (l.cond == -1) {
-        go(i-1, l.reverse(A));
+        r = l.reverse(r);
+        go(i-1);
         return;
     }
 
-    ll B = l.reverse(A);
+    vector<ii> rr;
+    if (l.cond == 0) {
+        for (const ii &p : r) {
+            if (p.first >= l.y) {
+                rr.push_back(p);
+            } else if (p.second >= l.y) {
+                rr.emplace_back(l.y, p.second);
+            }
+        }
+    } else {
+        for (const ii &p : r) {
+            if (p.second <= l.y) {
+                rr.push_back(p);
+            } else if (p.first <= l.y) {
+                rr.emplace_back(p.first, l.y);
+            }
+        }
+    }
 
-    if (l.compare(B)) {
-        go(i-1, B);
+    for (const ii &p : r) {
+        ii pp = l.reverse(p);
+
+        if (l.cond == 0) {
+            if (pp.second < l.y) {
+                rr.push_back(pp);
+            } else if (pp.first < l.y) {
+                rr.emplace_back(pp.first, l.y-1);
+            }
+        } else {
+            if (pp.first > l.y) {
+                rr.push_back(pp);
+            } else if (pp.second > l.y) {
+                rr.emplace_back(l.y+1, pp.second);
+            }
+        }
     }
-    if (!l.compare(A)) {
-        go(i-1, A);
+
+    r = rr;
+
+    sort(r.begin(), r.end());
+
+    rr.clear();
+    rr.push_back(r[0]);
+    int n = r.size();
+    for (int i = 1; i < n; i++) {
+        if (r[i].first <= rr.back().second) {
+            rr.back().second = r[i].second;
+        } else {
+            rr.push_back(r[i]);
+        }
     }
+
+    go(i-1);
 }
 
 int main (void) {
@@ -135,9 +196,12 @@ int main (void) {
         v.emplace_back(str);
     }
 
-    go(v.size()-1, 2026);
+    r.emplace_back(2026, 2026);
+    go(v.size()-1);
 
-    cout << s.size() << endl;
+    for (auto it : r) {
+        cout << it.fi << " " << it.se << endl;
+    }
 
 	return 0;
 }
